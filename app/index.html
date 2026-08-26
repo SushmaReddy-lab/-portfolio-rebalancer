@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Portfolio Rebalancer</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 900px; margin: 40px auto; padding: 0 20px; }
+    h1 { color: #2c3e50; }
+    .controls { margin-bottom: 20px; }
+    label { font-weight: bold; margin-right: 8px; }
+    input[type="number"] { width: 90px; padding: 4px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #ccc; padding: 8px 12px; text-align: center; }
+    th { background-color: #2c3e50; color: white; }
+    tr:nth-child(even) { background-color: #f2f2f2; }
+    button { margin-top: 16px; padding: 10px 28px; background: #2980b9; color: white;
+             border: none; border-radius: 4px; font-size: 16px; cursor: pointer; }
+    button:hover { background: #1a6fa3; }
+    .action-buy  { color: #27ae60; font-weight: bold; }
+    .action-sell { color: #e74c3c; font-weight: bold; }
+    .action-hold { color: #7f8c8d; }
+    #results-section { margin-top: 24px; display: none; }
+  </style>
+</head>
+<body>
+  <h1>Portfolio Rebalancer</h1>
+
+  <div class="controls">
+    <label for="total-assets">Total Assets ($):</label>
+    <input type="number" id="total-assets" value="100000" min="1" />
+  </div>
+
+  <table id="input-table">
+    <thead>
+      <tr>
+        <th>Security</th>
+        <th>Target %</th>
+        <th>Current %</th>
+        <th>Unit Price ($)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>IBM</td>
+        <td><input type="number" id="ibm-target"  value="20" /></td>
+        <td><input type="number" id="ibm-current" value="10" /></td>
+        <td><input type="number" id="ibm-price"   value="150" /></td>
+      </tr>
+      <tr>
+        <td>MSFT</td>
+        <td><input type="number" id="msft-target"  value="20" /></td>
+        <td><input type="number" id="msft-current" value="20" /></td>
+        <td><input type="number" id="msft-price"   value="90" /></td>
+      </tr>
+      <tr>
+        <td>ORCL</td>
+        <td><input type="number" id="orcl-target"  value="20" /></td>
+        <td><input type="number" id="orcl-current" value="30" /></td>
+        <td><input type="number" id="orcl-price"   value="220" /></td>
+      </tr>
+      <tr>
+        <td>AAPL</td>
+        <td><input type="number" id="aapl-target"  value="20" /></td>
+        <td><input type="number" id="aapl-current" value="20" /></td>
+        <td><input type="number" id="aapl-price"   value="450" /></td>
+      </tr>
+      <tr>
+        <td>HD</td>
+        <td><input type="number" id="hd-target"  value="20" /></td>
+        <td><input type="number" id="hd-current" value="20" /></td>
+        <td><input type="number" id="hd-price"   value="70" /></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <button id="calculate-btn" onclick="calculate()">Calculate</button>
+
+  <div id="results-section">
+    <h2>Rebalancing Results</h2>
+    <table id="results-table">
+      <thead>
+        <tr>
+          <th>Security</th>
+          <th>Variance %</th>
+          <th>Shares</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="results-body">
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    const SYMBOLS = ['ibm', 'msft', 'orcl', 'aapl', 'hd'];
+
+    function calculate() {
+      const totalAssets = parseFloat(document.getElementById('total-assets').value);
+      const tbody = document.getElementById('results-body');
+      tbody.innerHTML = '';
+
+      SYMBOLS.forEach(sym => {
+        const target  = parseFloat(document.getElementById(sym + '-target').value);
+        const current = parseFloat(document.getElementById(sym + '-current').value);
+        const price   = parseFloat(document.getElementById(sym + '-price').value);
+
+        const variance = current - target;
+        const shares   = Math.round(Math.abs(variance / 100 * totalAssets) / price);
+
+        let action, cssClass;
+        if (variance < 0) {
+          action   = 'BUY';
+          cssClass = 'action-buy';
+        } else if (variance > 0) {
+          action   = 'SELL';
+          cssClass = 'action-sell';
+        } else {
+          action   = 'HOLD';
+          cssClass = 'action-hold';
+        }
+
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${sym.toUpperCase()}</td>
+          <td>${variance}</td>
+          <td id="${sym}-shares">${shares}</td>
+          <td id="${sym}-action" class="${cssClass}">${action}</td>
+        `;
+        tbody.appendChild(row);
+      });
+
+      document.getElementById('results-section').style.display = 'block';
+    }
+  </script>
+</body>
+</html>
